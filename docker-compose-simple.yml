@@ -1,0 +1,61 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: pg_retail
+    environment:
+      POSTGRES_USER: retail_user
+      POSTGRES_PASSWORD: retail_pass
+      POSTGRES_DB: retail_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  jupyterlab:
+    image: jupyter/base-notebook
+    user: root
+    environment:
+      JUPYTER_ENABLE_LAB: "yes"
+      TZ: "UTC"
+      DEBIAN_FRONTEND: "noninteractive"
+    ports:
+      - "8932:8888"
+    volumes:
+      - ./:/home/jovyan/work
+    working_dir: /home/jovyan/work
+    command: >
+      bash -c "apt-get update &&
+               apt-get install -y tzdata &&
+               ln -snf /usr/share/zoneinfo/$TZ /etc/localtime &&
+               echo $TZ > /etc/timezone &&
+               pip install -r requirements.txt &&
+               start-notebook.sh --NotebookApp.token='' --allow-root"
+    depends_on:
+      - postgres
+
+  streamlit:
+    image: python:3.11-slim
+    user: root
+    environment:
+      TZ: "UTC"
+      DEBIAN_FRONTEND: "noninteractive"
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./:/workspace
+    working_dir: /workspace
+    command: >
+      bash -c "apt-get update &&
+               apt-get install -y tzdata postgresql-client &&
+               ln -snf /usr/share/zoneinfo/$TZ /etc/localtime &&
+               echo $TZ > /etc/timezone &&
+               pip install -r requirements.txt &&
+               streamlit run dashboards/app.py --server.port=8501 --server.address=0.0.0.0"
+    depends_on:
+      - postgres
+
+volumes:
+  pg_data:
+

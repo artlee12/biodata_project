@@ -1,0 +1,13 @@
+prefect==2.16.9
+pydantic<2.0.0
+griffe<1.0.0
+prefect-dask==0.2.8
+dask[distributed]==2025.11.0
+pyarrow==17.0.0
+pandas==2.2.2
+sqlalchemy==2.0.30
+psycopg2-binary==2.9.9
+python-dotenv==1.0.1
+jupyter==1.0.0
+matplotlib==3.9.0
+streamlit==1.28.0
